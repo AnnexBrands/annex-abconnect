@@ -4,6 +4,47 @@ All notable changes to `annex-abconnect` are documented here. This project
 adheres to [Semantic Versioning](https://semver.org/) (pre-1.0: minor/patch
 per 0.x pragmatics). The package is imported as `ab`.
 
+## [0.3.2] - 2026-12-13
+
+Fixes the two note update routes, which did not match the server's contract
+(spec `specs/039-note-update-contract/`).
+
+### Fixed
+- `jobs.note.update` can be called again. The server binds `TaskNoteModel`, which
+  requires `taskCode`; `JobNoteUpdateRequest` had no `task_code` and rejected it as an
+  extra field, so every call failed (HTTP 400 without it, a validation error with it).
+- `notes.update` and `jobs.note.update` return the server's message (`str`, such as
+  `"Saved successfully."`). The server answers `200 text/plain`, and both methods
+  raised `RequestError` ("Response was not valid JSON") on success. A route whose
+  response model is `str` now accepts a plain-text success body; every other route
+  still raises on a body that is not JSON.
+
+### Changed
+- **Breaking:** `JobNoteUpdateRequest` requires `comments` (1-8000 characters) and
+  `task_code`. The server overwrites the comments on every update, so send the
+  note's current text when you only change a flag. It also adds an optional
+  `due_date`, which the server accepts but does not apply on this route.
+- **Breaking:** `JobNoteCreateRequest.due_date` is a `date` (`yyyy-mm-dd`), not a
+  string; a value with a time of day is rejected. The model now matches
+  `TaskNoteModel`: `is_completed` and `job_id` are added, and `comments` (1-8000)
+  and `task_code` are length-checked.
+- **Breaking:** `notes.update` and `jobs.note.update` (and the deprecated
+  `jobs.update_note`) return `str`, not `GlobalNote` / `JobNote`. Read the note back
+  to see its new state.
+- `HttpClient.request` accepts `text_ok=True`, which returns a successful non-JSON
+  body as text; the SDK sets it for `str` routes only.
+
+### Server behaviour to design for (8_01 staging, 2026-12-13)
+- `jobs.note.update` changes only `comments`, `isImportant` and `isCompleted`, and
+  reads an omitted `isImportant` or `isCompleted` as `false`; send both. It keeps
+  the note's category, due date, franchise and assignees.
+- `notes.update` is a full replace: an omitted `assigned_users` deletes the
+  assignees, and the note's `franchiseID` is cleared.
+- Neither update shows up in the note reads as a modifier: `modifiedBy` and
+  `modifiyDate` read back null. Confirm a change by reading `isCompleted`.
+- Note timestamps arrive without a UTC offset. The SDK keeps them naive and keeps
+  an offset when the server sends one.
+
 ## [0.3.1] - 2026-11-23
 
 Follows the ABConnect 8_01 handling-unit changes made on the server after 0.3.0

@@ -6,7 +6,7 @@
 **Python**
 
 ```python
-api.jobs.note.update(job_display_id: int, note_id: str, *, data: JobNoteUpdateRequest | dict) -> JobNote
+api.jobs.note.update(job_display_id: int, note_id: str, *, data: JobNoteUpdateRequest | dict) -> str
 ```
 
 **CLI**
@@ -17,38 +17,46 @@ ab jobs note update <job_display_id> <note_id> [--data ...]
 
 Update a note (``PUT /job/{jobDisplayId}/note/{id}``).
 
+The server binds ``TaskNoteModel``: ``comments`` and ``task_code`` are
+required, and ``comments`` is overwritten on every call, so send the
+note's current text when you only change a flag.
+
+The server updates only ``comments``, ``isImportant`` and
+``isCompleted``, and leaves assignees, category, due date and
+franchise untouched. It treats an omitted ``isImportant`` or
+``isCompleted`` as ``false``, so send both with their intended values.
+``due_date`` is accepted but not applied by this route.
+
+Note reads do not show who changed a note: ``modifiedBy`` and
+``modifiyDate`` read back null after an update through either route.
+Read ``isCompleted`` back to confirm the change.
+
+Prefer this route to :meth:`ab.api.endpoints.notes.NotesEndpoint.update`
+for completing or reopening a note.
+
 Args:
     job_display_id: Job display ID.
     note_id: Note identifier.
     data: :class:`JobNoteUpdateRequest` instance or a dict.
 
-Request model: :class:`JobNoteUpdateRequest`.
+Returns:
+    The server's confirmation message (``200 text/plain``, for
+    example ``"Saved successfully."``). Read the note back to see
+    its new state.
 
 ## Request body — `JobNoteUpdateRequest`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `comments` | `Optional[str]` | no | Updated content |
+| `comments` | `str` | yes | Note content (1-8000 chars) |
+| `taskCode` | `str` | yes | Task code the note belongs to |
 | `isImportant` | `Optional[bool]` | no | Updated flag |
 | `isCompleted` | `Optional[bool]` | no | Mark complete |
+| `dueDate` | `Optional[date]` | no | Due date (yyyy-mm-dd) |
 
 ## Response
 
-Returns `JobNote`.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `createdDate` | `Optional[datetime]` | no | Creation timestamp |
-| `modifiedDate` | `Optional[datetime]` | no | Last modification timestamp |
-| `createdBy` | `Optional[str]` | no | Creator identifier |
-| `modifiedBy` | `Optional[str]` | no | Last modifier identifier |
-| `id` | `Optional[int]` | no | Note ID |
-| `comment` | `Optional[str]` | no | Note content |
-| `isImportant` | `Optional[bool]` | no | Flagged as important |
-| `isCompleted` | `Optional[bool]` | no | Completion status |
-| `author` | `Optional[str]` | no | Author name |
-| `modifiyDate` | `Optional[str]` | no | Last modified (API typo preserved) |
-| `taskCode` | `Optional[str]` | no | Associated timeline task |
+Returns `str`.
 
 ---
 

@@ -42,11 +42,17 @@ notes = api.notes.list(jobId="job-uuid")
 
 `POST /note` / `PUT /note/{id}` — Create and update notes.
 
-**Returns:** {class}`~ab.api.models.notes.GlobalNote`
+**Returns:** `create` returns {class}`~ab.api.models.notes.GlobalNote`;
+`update` returns the server's message (`"Saved successfully."`).
+
+`update` is a full replace: an omitted `assigned_users` deletes the assignees,
+the note's franchise is cleared, and no modifier is recorded. To complete or
+reopen a job note, use `api.jobs.note.update`, which keeps the note's other
+attributes.
 
 ```python
-note = api.notes.create(comment="New note", category="General")
-api.notes.update("note-id", comment="Updated")
+note = api.notes.create(data=NoteRequest(comments="New note", category=category_id))
+api.notes.update(str(note.note_id), data=NoteRequest(comments="Updated", category=category_id))
 ```
 
 ### suggest_users

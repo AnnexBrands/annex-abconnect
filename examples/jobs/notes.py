@@ -102,9 +102,13 @@ def main() -> None:
             f"\n# api.jobs.note.update({TEST_JOB_DISPLAY_ID}, {update_id!r}, "
             "data=load_request('JobNoteUpdateRequest.json'))"
         )
-        updated_note = api.jobs.note.update(
+        # The server answers 200 text/plain ("Saved successfully."); read
+        # the note back to see its new state.
+        message = api.jobs.note.update(
             TEST_JOB_DISPLAY_ID, update_id, data=load_request("JobNoteUpdateRequest.json"),
         )
+        print(f"  {message!r}")
+        updated_note = api.jobs.note.get(TEST_JOB_DISPLAY_ID, update_id)
         print(format_result(updated_note))
         save("JobNote_update.json", updated_note)
     else:

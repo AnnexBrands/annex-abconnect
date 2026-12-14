@@ -133,6 +133,9 @@ class BaseEndpoint:
 
         if route.auth_optional:
             kwargs.setdefault("auth_optional", True)
+        if route.response_model == "str":
+            # A bare text/plain success message is the answer, not an error.
+            kwargs.setdefault("text_ok", True)
         response = target.request(route.method, route.path, **kwargs)
 
         # Cast response to model(s)

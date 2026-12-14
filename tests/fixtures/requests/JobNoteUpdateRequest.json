@@ -1,5 +1,6 @@
 {
-  "comments": null,
-  "isImportant": null,
-  "isCompleted": null
+  "comments": "Customer confirmed the pickup window.",
+  "taskCode": "PU",
+  "isImportant": true,
+  "isCompleted": true
 }

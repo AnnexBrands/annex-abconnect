@@ -71,7 +71,7 @@ from ab.api.models.enums import MasterConstantKey
 from ab.api.models.notes import NoteRequest, SuggestedUser
 from ab.cli.formatter import format_result
 from examples._capture import mutations_enabled, save
-from examples.constants import TEST_COMPANY_ID, TEST_NOTE_ID
+from examples.constants import TEST_COMPANY_ID
 
 
 def main() -> None:
@@ -136,21 +136,26 @@ def main() -> None:
 
     # --- Step 6: update the note (mutates staging) ----------------------
     # PUT /note/{id} uses the same NoteRequest schema -- comments + category
-    # remain required (partial updates unsupported). The note id is a path
-    # param passed positionally as a str.
+    # remain required. It is a full replace: an omitted assigned_users deletes
+    # the assignees, so the body repeats them. The server answers 200
+    # text/plain ("Saved successfully."); read the note back to see it.
     if mutations_enabled():
         update_body = NoteRequest(
             comments="Updated: pickup time confirmed at 1700 PST.",
             category=category_uuid,
             is_completed=True,
+            company_id=TEST_COMPANY_ID,
+            assigned_users=body.assigned_users,
         )
-        print(f"\n# api.notes.update({str(TEST_NOTE_ID)!r}, data=update_body)")
-        updated = api.notes.update(str(TEST_NOTE_ID), data=update_body)
+        note_id = str(created.note_id)
+        print(f"\n# api.notes.update({note_id!r}, data=update_body)")
+        message = api.notes.update(note_id, data=update_body)
+        print(f"  {message!r}")
+        updated = [n for n in api.notes.list(company_id=TEST_COMPANY_ID) if str(n.note_id) == note_id]
         print(format_result(updated))
-        save("GlobalNote.json", [updated])
+        save("GlobalNote.json", updated)
     else:
         print("\n# api.notes.update skipped — set AB_RUN_MUTATIONS=1 to run (mutates staging)")
-
 
 if __name__ == "__main__":
     main()

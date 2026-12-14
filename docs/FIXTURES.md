@@ -174,7 +174,7 @@ Tracks capture status and quality gates for all endpoint fixtures in `tests/fixt
 | /job/{jobDisplayId}/freightitems | POST | api.jobs.add_freight_items | FreightItemsRequest | — | PASS | PASS | PASS | PASS | PASS | PASS | complete | 008 |
 | /note | GET | api.notes.list | — | List[GlobalNote] | PASS | PASS | PASS | PASS | PASS | PASS | complete | model realigned to swagger Notes; cli_format added; fixture seeded |
 | /note | POST | api.notes.create | NoteRequest | GlobalNote | PASS | PASS | PASS | PASS | PASS | PASS | complete | shared NoteModel schema with PUT; comments+category required |
-| /note/{id} | PUT | api.notes.update | NoteRequest | GlobalNote | PASS | PASS | PASS | PASS | PASS | PASS | complete | shared schema with POST; partial updates not supported by API |
+| /note/{id} | PUT | api.notes.update | NoteRequest | str | PASS | PASS | PASS | PASS | PASS | PASS | complete | shared schema with POST; full replace; 200 text/plain `Saved successfully.` (staging 2026-12-13) |
 | /note/suggestUsers | GET | api.notes.suggest_users | — | List[SuggestedUser] | PASS | PASS | PASS | PASS | PASS | PASS | complete | model realigned to swagger SuggestedContactEntity (id:int, fullName) |
 | /partner | GET | api.partners.list | — | List[Partner] | FAIL | FAIL | PASS | PASS | PASS | PASS | incomplete | 008 |
 | /partner/{id} | GET | api.partners.get | — | Partner | FAIL | FAIL | PASS | PASS | PASS | PASS | incomplete | 008 |
@@ -248,7 +248,7 @@ Tracks capture status and quality gates for all endpoint fixtures in `tests/fixt
 | /job/{jobDisplayId}/parcelitems | POST | api.jobs.parcel_items.create | ParcelItemCreateRequest | ParcelItem | PASS | PASS | FAIL | PASS | PASS | PASS | incomplete | auto-discovered |
 | /job/{jobDisplayId}/timeline | POST | api.jobs.timeline.create_task | — | TimelineSaveResponse | PASS | PASS | PASS | PASS | PASS | PASS | complete | auto-discovered |
 | /job/{jobDisplayId}/item/{itemId} | PUT | api.jobs.update_item | ItemUpdateRequest | ServiceBaseResponse | PASS | PASS | PASS | PASS | PASS | PASS | complete | auto-discovered |
-| /job/{jobDisplayId}/note/{id} | PUT | api.jobs.note.update | JobNoteUpdateRequest | JobNote | PASS | PASS | PASS | PASS | PASS | PASS | complete | auto-discovered |
+| /job/{jobDisplayId}/note/{id} | PUT | api.jobs.note.update | JobNoteUpdateRequest | str | PASS | PASS | PASS | PASS | PASS | PASS | complete | TaskNoteModel (taskCode + comments required); 200 text/plain `Saved successfully.` (staging 2026-12-13) |
 | /job/searchByDetails | POST | api.jobs.search_by_details | JobSearchRequest | List[JobSearchResult] | PASS | PASS | PASS | PASS | PASS | PASS | complete | auto-discovered |
 | /job/{jobDisplayId}/timeline/undoincrementjobstatus | POST | api.jobs.timeline.undo_increment_status | IncrementStatusRequest | ServiceBaseResponse | PASS | PASS | PASS | PASS | PASS | PASS | complete | auto-discovered |
 | /job/{jobDisplayId}/payment/create | GET | api.jobs.payment.get_create | — | PaymentInfo | FAIL | FAIL | PASS | PASS | PASS | PASS | incomplete | auto-discovered |

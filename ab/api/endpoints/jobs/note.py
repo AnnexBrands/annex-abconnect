@@ -43,7 +43,7 @@ _UPDATE = Route(
     "PUT",
     "/job/{jobDisplayId}/note/{id}",
     request_model="JobNoteUpdateRequest",
-    response_model="JobNote",
+    response_model="str",
 )
 
 
@@ -109,19 +109,38 @@ class JobNoteEndpoint(BaseEndpoint):
         note_id: str,
         *,
         data: JobNoteUpdateRequest | dict,
-    ) -> JobNote:
+    ) -> str:
         """Update a note (``PUT /job/{jobDisplayId}/note/{id}``).
+
+        The server binds ``TaskNoteModel``: ``comments`` and ``task_code`` are
+        required, and ``comments`` is overwritten on every call, so send the
+        note's current text when you only change a flag.
+
+        The server updates only ``comments``, ``isImportant`` and
+        ``isCompleted``, and leaves assignees, category, due date and
+        franchise untouched. It treats an omitted ``isImportant`` or
+        ``isCompleted`` as ``false``, so send both with their intended values.
+        ``due_date`` is accepted but not applied by this route.
+
+        Note reads do not show who changed a note: ``modifiedBy`` and
+        ``modifiyDate`` read back null after an update through either route.
+        Read ``isCompleted`` back to confirm the change.
+
+        Prefer this route to :meth:`ab.api.endpoints.notes.NotesEndpoint.update`
+        for completing or reopening a note.
 
         Args:
             job_display_id: Job display ID.
             note_id: Note identifier.
             data: :class:`JobNoteUpdateRequest` instance or a dict.
 
-        Request model: :class:`JobNoteUpdateRequest`.
+        Returns:
+            The server's confirmation message (``200 text/plain``, for
+            example ``"Saved successfully."``). Read the note back to see
+            its new state.
 
         Docs: https://ab-sdk.readthedocs.io/en/latest/api/jobs/note.update.html
         Request model: JobNoteUpdateRequest
-        Response model: JobNote
         """
         return self._request(
             _UPDATE.bind(jobDisplayId=job_display_id, id=note_id),

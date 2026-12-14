@@ -255,6 +255,7 @@ class HttpClient:
         headers: Optional[Dict[str, str]] = None,
         raw: bool = False,
         auth_optional: bool = False,
+        text_ok: bool = False,
     ) -> Any:
         """Send an HTTP request with auth, timeout, and retry logic.
 
@@ -265,6 +266,11 @@ class HttpClient:
 
         Returns parsed JSON, raw bytes, ``None`` (for 204), or the raw
         :class:`requests.Response` when *raw* is ``True``.
+
+        When *text_ok* is ``True`` a successful body that is not JSON is
+        returned as text instead of raising. Routes whose response model is
+        ``str`` set it: some answer ``200 text/plain`` with a bare message
+        such as ``Saved successfully.``.
         """
         if auth_optional:
             try:
@@ -314,7 +320,7 @@ class HttpClient:
             if raw:
                 return resp
 
-            return self._handle_response(resp)
+            return self._handle_response(resp, text_ok=text_ok)
 
         # Should not reach here, but just in case
         raise RequestError(0, f"Request failed after {self._settings.max_attempts} attempts")
@@ -326,7 +332,7 @@ class HttpClient:
         time.sleep(delay)
 
     @staticmethod
-    def _handle_response(resp: requests.Response) -> Any:
+    def _handle_response(resp: requests.Response, *, text_ok: bool = False) -> Any:
         if resp.status_code == 204:
             return None
 
@@ -371,4 +377,6 @@ class HttpClient:
         try:
             return resp.json()
         except Exception:
+            if text_ok:
+                return resp.text
             raise RequestError(resp.status_code, "Response was not valid JSON")

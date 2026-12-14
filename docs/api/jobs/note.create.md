@@ -27,11 +27,13 @@ Request model: :class:`JobNoteCreateRequest`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `comments` | `str` | yes | Note content (max 8000 chars) |
+| `comments` | `str` | yes | Note content (1-8000 chars) |
 | `taskCode` | `str` | yes | Associated timeline task code |
+| `dueDate` | `Optional[date]` | no | Due date (yyyy-mm-dd) |
 | `isImportant` | `Optional[bool]` | no | Flag as important |
+| `isCompleted` | `Optional[bool]` | no | Mark complete |
+| `jobId` | `Optional[str]` | no | Job UUID |
 | `sendNotification` | `Optional[bool]` | no | Notify assigned users |
-| `dueDate` | `Optional[str]` | no | Due date |
 
 ## Response
 

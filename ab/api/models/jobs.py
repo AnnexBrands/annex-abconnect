@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, List, Optional
 from uuid import UUID
 
@@ -1164,21 +1164,37 @@ class JobNote(ResponseModel, IdentifiedModel, TimestampedModel):
 
 
 class JobNoteCreateRequest(RequestModel):
-    """Body for POST /job/{jobDisplayId}/note."""
+    """Body for ``POST /job/{jobDisplayId}/note``. Maps to swagger ``TaskNoteModel``.
 
-    comments: str = Field(..., description="Note content (max 8000 chars)")
-    task_code: str = Field(..., alias="taskCode", description="Associated timeline task code")
+    ``comments`` and ``taskCode`` are required. ``due_date`` is a calendar date
+    (``yyyy-mm-dd``), as in ``InitialNoteModel``.
+    """
+
+    comments: str = Field(..., min_length=1, max_length=8000, description="Note content (1-8000 chars)")
+    task_code: str = Field(..., alias="taskCode", min_length=1, description="Associated timeline task code")
+    due_date: Optional[date] = Field(None, alias="dueDate", description="Due date (yyyy-mm-dd)")
     is_important: Optional[bool] = Field(None, alias="isImportant", description="Flag as important")
+    is_completed: Optional[bool] = Field(None, alias="isCompleted", description="Mark complete")
+    job_id: Optional[str] = Field(None, alias="jobId", description="Job UUID")
     send_notification: Optional[bool] = Field(None, alias="sendNotification", description="Notify assigned users")
-    due_date: Optional[str] = Field(None, alias="dueDate", description="Due date")
 
 
 class JobNoteUpdateRequest(RequestModel):
-    """Body for PUT /job/{jobDisplayId}/note/{id}."""
+    """Body for ``PUT /job/{jobDisplayId}/note/{id}``. The server binds ``TaskNoteModel``.
 
-    comments: Optional[str] = Field(None, description="Updated content")
+    ``comments`` and ``taskCode`` are required: the server answers HTTP 400
+    without ``taskCode`` and overwrites ``comments`` on every update, so send
+    the note's current text when only changing a flag. The server updates
+    ``comments``, ``isImportant`` and ``isCompleted`` and reads an omitted
+    flag as ``false``; ``dueDate`` is accepted but not applied. See
+    :meth:`~ab.api.endpoints.jobs.note.JobNoteEndpoint.update`.
+    """
+
+    comments: str = Field(..., min_length=1, max_length=8000, description="Note content (1-8000 chars)")
+    task_code: str = Field(..., alias="taskCode", min_length=1, description="Task code the note belongs to")
     is_important: Optional[bool] = Field(None, alias="isImportant", description="Updated flag")
     is_completed: Optional[bool] = Field(None, alias="isCompleted", description="Mark complete")
+    due_date: Optional[date] = Field(None, alias="dueDate", description="Due date (yyyy-mm-dd)")
 
 
 # ---- Parcels & Items models -------------------------------------------

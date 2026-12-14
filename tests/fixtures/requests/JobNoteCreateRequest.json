@@ -1,7 +1,8 @@
 {
-  "comments": "Sample note comment",
-  "taskCode": "PICKUP",
-  "isImportant": null,
-  "sendNotification": null,
-  "dueDate": null
+  "comments": "Customer confirmed the pickup window.",
+  "taskCode": "PU",
+  "dueDate": "2026-12-20",
+  "isImportant": true,
+  "isCompleted": false,
+  "sendNotification": false
 }

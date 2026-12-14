@@ -6,7 +6,7 @@
 **Python**
 
 ```python
-api.notes.update(note_id: str, *, data: NoteRequest | dict) -> GlobalNote
+api.notes.update(note_id: str, *, data: NoteRequest | dict) -> str
 ```
 
 **CLI**
@@ -18,13 +18,24 @@ ab notes update <note_id> [--data ...]
 Update a note (``PUT /note/{id}``).
 
 The API uses the same :class:`NoteRequest` schema as ``create``, so
-``comments`` and ``category`` are required on update too -- partial
-updates are not supported by this endpoint.
+``comments`` and ``category`` are required on update too.
+
+This is a **full replace**: the body becomes the note. An omitted
+``assigned_users`` deletes the note's assignees, the note's franchise
+(``franchiseID``) is cleared, and the server records no modifier
+(``modifiedBy`` is not set). To complete or reopen a job note while
+keeping its assignees and other attributes, use
+:meth:`ab.api.endpoints.jobs.note.JobNoteEndpoint.update`.
 
 Args:
     note_id: Note identifier (path param).
     data: Note payload. Accepts a :class:`NoteRequest` instance or
         a dict.
+
+Returns:
+    The server's confirmation message (``200 text/plain``, for
+    example ``"Saved successfully."``). Read the note back with
+    :meth:`list` to see its new state.
 
 Request model: :class:`NoteRequest` (same schema as ``create``).
 
@@ -47,35 +58,7 @@ Request model: :class:`NoteRequest` (same schema as ``create``).
 
 ## Response
 
-Returns `GlobalNote`.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `noteID` | `Optional[int]` | no | Note ID (int) |
-| `isImportant` | `Optional[bool]` | no | Important flag |
-| `comments` | `Optional[str]` | no | Note content |
-| `category` | `Optional[str]` | no | Category UUID |
-| `dueDate` | `Optional[datetime]` | no | Due date |
-| `jobId` | `Optional[str]` | no | Associated job UUID |
-| `crmContactId` | `Optional[int]` | no | CRM contact ID (int) |
-| `contactId` | `Optional[str]` | no | Contact UUID |
-| `companyId` | `Optional[str]` | no | Company UUID |
-| `userID` | `Optional[str]` | no | User UUID |
-| `importance` | `Optional[str]` | no | Importance label |
-| `author` | `Optional[str]` | no | Author display name |
-| `dueDates` | `Optional[str]` | no | Due-date label |
-| `categoryName` | `Optional[str]` | no | Category display name |
-| `createdDate` | `Optional[datetime]` | no | Created timestamp |
-| `createdBy` | `Optional[str]` | no | Creator user UUID |
-| `modifiedBy` | `Optional[str]` | no | Modifier user UUID |
-| `modifiyDate` | `Optional[datetime]` | no | Modified timestamp (server spelling: modifiyDate) |
-| `franchiseID` | `Optional[str]` | no | Franchise UUID |
-| `isCompleted` | `Optional[bool]` | no | Completion flag |
-| `isGlobal` | `Optional[bool]` | no | Global flag |
-| `isShared` | `Optional[bool]` | no | Shared flag |
-| `assignedContactNames` | `Optional[list[str]]` | no | Assigned contact display names |
-| `assignedUsers` | `Optional[list[SuggestedUser]]` | no | Assigned users (SuggestedContactEntity[]) |
-| `isJobLevel` | `Optional[bool]` | no | Job-scoped note flag |
+Returns `str`.
 
 ---
 

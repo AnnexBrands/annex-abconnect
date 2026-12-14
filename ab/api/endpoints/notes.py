@@ -24,7 +24,7 @@ from ab.api.route import Route
 
 _LIST = Route("GET", "/note", params_model="NotesListParams", response_model="List[GlobalNote]")
 _CREATE = Route("POST", "/note", request_model="NoteRequest", response_model="GlobalNote")
-_UPDATE = Route("PUT", "/note/{id}", request_model="NoteRequest", response_model="GlobalNote")
+_UPDATE = Route("PUT", "/note/{id}", request_model="NoteRequest", response_model="str")
 _SUGGEST_USERS = Route(
     "GET", "/note/suggestUsers", params_model="NotesSuggestUsersParams", response_model="List[SuggestedUser]"
 )
@@ -86,23 +86,33 @@ class NotesEndpoint(BaseEndpoint):
         """
         return self._request(_CREATE, json=data)
 
-    def update(self, note_id: str, *, data: NoteRequest | dict) -> GlobalNote:
+    def update(self, note_id: str, *, data: NoteRequest | dict) -> str:
         """Update a note (``PUT /note/{id}``).
 
         The API uses the same :class:`NoteRequest` schema as ``create``, so
-        ``comments`` and ``category`` are required on update too -- partial
-        updates are not supported by this endpoint.
+        ``comments`` and ``category`` are required on update too.
+
+        This is a **full replace**: the body becomes the note. An omitted
+        ``assigned_users`` deletes the note's assignees, the note's franchise
+        (``franchiseID``) is cleared, and the server records no modifier
+        (``modifiedBy`` is not set). To complete or reopen a job note while
+        keeping its assignees and other attributes, use
+        :meth:`ab.api.endpoints.jobs.note.JobNoteEndpoint.update`.
 
         Args:
             note_id: Note identifier (path param).
             data: Note payload. Accepts a :class:`NoteRequest` instance or
                 a dict.
 
+        Returns:
+            The server's confirmation message (``200 text/plain``, for
+            example ``"Saved successfully."``). Read the note back with
+            :meth:`list` to see its new state.
+
         Request model: :class:`NoteRequest` (same schema as ``create``).
 
         Docs: https://ab-sdk.readthedocs.io/en/latest/api/notes/update.html
         Request model: NoteRequest
-        Response model: GlobalNote
         """
         return self._request(_UPDATE.bind(id=note_id), json=data)
 

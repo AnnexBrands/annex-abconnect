@@ -557,7 +557,7 @@ class JobsEndpoint(BaseEndpoint):
         note_id: str,
         *,
         data: JobNoteUpdateRequest | dict,
-    ) -> JobNote:
+    ) -> str:
         """Deprecated. Use ``api.jobs.note.update(...)``."""
         _deprecated("api.jobs.update_note", "api.jobs.note.update")
         return self.note.update(job_display_id, note_id, data=data)

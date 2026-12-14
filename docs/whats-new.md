@@ -3,6 +3,24 @@
 SDK **0.3.x** targets **ABConnect 8_01**. SDK and server version numbers are separate.
 Read the [migration guide](migration-8-01.md) before upgrading an existing integration.
 
+## 0.3.2 — Note updates that work
+
+`api.jobs.note.update` could not be called successfully: the server requires a task
+code the SDK would not send. Both note update methods also raised on success,
+because the server answers with a plain-text message. Callers that caught
+`RequestError` to detect a successful note update should remove that workaround.
+
+| Change | What it means for your integration |
+|---|---|
+| `jobs.note.update` | Send `comments` and `task_code` (both required) with `is_important` and `is_completed`. The server reads an omitted flag as `false` and overwrites the comments, so repeat their current values. |
+| Return values | `notes.update` and `jobs.note.update` return the server's message, such as `"Saved successfully."`. Read the note back with `notes.list(job_id=...)` to see its state. |
+| `JobNoteCreateRequest` | Matches the server's `TaskNoteModel`: adds `is_completed` and `job_id`; `due_date` is a date (`yyyy-mm-dd`). |
+
+Use `jobs.note.update` to complete or reopen a job note. It keeps the note's
+category, due date, franchise and assignees. `notes.update` replaces the whole
+note: it deletes assignees left out of the body and clears the note's franchise.
+Neither route shows a modifier in the note reads (`modifiedBy` stays null).
+
 ## 0.3.1 — Handling-unit writes that keep what you did not mention
 
 After 0.3.0, the 8_01 server changed how handling units are written: a write now
